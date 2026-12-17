@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and ML artifacts
+data/raw/*
+data/staged/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+models/artifacts/*
+!models/artifacts/.gitkeep
+*.joblib
+*.pkl
+*.onnx
+
+# Databases and generated assets
+*.db
+*.sqlite3
+*.log
+logs/
+
+# OS and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
