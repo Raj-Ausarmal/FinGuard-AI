@@ -1,21 +1,47 @@
-
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type AlertStatus = "Critical" | "High" | "Review";
-type Alert = [
-  id: string,
-  entity: string,
-  score: string,
-  status: AlertStatus,
-  activity: string
-];
-
 type AlertFilter = "All" | AlertStatus;
 
+type Alert = {
+  id: string;
+  entity: string;
+  score: number;
+  status: AlertStatus;
+  activity: string;
+};
+
+type Investigation = {
+  id: string;
+  entity: string;
+  description: string;
+  risk: AlertStatus;
+  due: string;
+};
+
 const alerts: Alert[] = [
-  ["FG-2481", "Northstar Trading Ltd.", "92", "Critical", "Cross-border transfer pattern"],
-  ["FG-2479", "Arden Holdings", "78", "High", "Unusual transaction velocity"],
-  ["FG-2473", "Maya Patel", "64", "Review", "New counterparty relationship"],
+  {
+    id: "FG-2481",
+    entity: "Northstar Trading Ltd.",
+    score: 92,
+    status: "Critical",
+    activity: "Cross-border transfer pattern",
+  },
+  {
+    id: "FG-2479",
+    entity: "Arden Holdings",
+    score: 78,
+    status: "High",
+    activity: "Unusual transaction velocity",
+  },
+  {
+    id: "FG-2473",
+    entity: "Maya Patel",
+    score: 64,
+    status: "Review",
+    activity: "New counterparty relationship",
+  },
 ];
 
 const metrics = [
@@ -32,22 +58,112 @@ const filters: AlertFilter[] = [
   "Review",
 ];
 
+const initialInvestigations: Investigation[] = [
+  {
+    id: "FG-2026-081",
+    entity: "Northstar Trading Ltd.",
+    description: "Cross-border transaction review",
+    risk: "Critical",
+    due: "Due today",
+  },
+  {
+    id: "FG-2026-077",
+    entity: "Arden Holdings",
+    description: "Unusual transaction activity",
+    risk: "High",
+    due: "Due tomorrow",
+  },
+  {
+    id: "FG-2026-068",
+    entity: "Maya Patel",
+    description: "New counterparty relationship",
+    risk: "Review",
+    due: "Due Dec 22",
+  },
+];
+
 export function App() {
   const [activeFilter, setActiveFilter] =
     useState<AlertFilter>("All");
+
+  const [investigations, setInvestigations] =
+    useState<Investigation[]>(initialInvestigations);
+
+  const [isModalOpen, setIsModalOpen] =
+    useState(false);
+
+  const [entity, setEntity] = useState("");
+  const [description, setDescription] = useState("");
+  const [risk, setRisk] =
+    useState<AlertStatus>("Review");
+
+  const [nextCaseNumber, setNextCaseNumber] =
+    useState(82);
+
+  const [successMessage, setSuccessMessage] =
+    useState("");
 
   const filteredAlerts = useMemo(
     () =>
       activeFilter === "All"
         ? alerts
         : alerts.filter(
-            (alert) => alert[3] === activeFilter
+            (alert) => alert.status === activeFilter
           ),
     [activeFilter]
   );
 
+  function openModal() {
+    setEntity("");
+    setDescription("");
+    setRisk("Review");
+    setSuccessMessage("");
+    setIsModalOpen(true);
+  }
+
+  function closeModal() {
+    setIsModalOpen(false);
+  }
+
+  function handleCreateInvestigation(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    const cleanEntity = entity.trim();
+    const cleanDescription = description.trim();
+
+    if (!cleanEntity || !cleanDescription) {
+      return;
+    }
+
+    const newInvestigation: Investigation = {
+      id: `FG-2026-${String(nextCaseNumber).padStart(3, "0")}`,
+      entity: cleanEntity,
+      description: cleanDescription,
+      risk,
+      due: "New case",
+    };
+
+    setInvestigations((current) => [
+      newInvestigation,
+      ...current,
+    ]);
+
+    setNextCaseNumber((current) => current + 1);
+
+    setSuccessMessage(
+      `Investigation ${newInvestigation.id} created successfully.`
+    );
+
+    setIsModalOpen(false);
+  }
+
   return (
     <div className="app">
+
+      {/* SIDEBAR */}
+
       <aside>
         <div className="brand">
           <b>F</b> FinGuard <i>AI</i>
@@ -58,24 +174,38 @@ export function App() {
         <a className="selected" href="#overview">
           ▦ Overview
         </a>
+
         <a href="#detect">
           ◇ Detection <em>24</em>
         </a>
+
         <a href="#intelligence">
           ⌘ Intelligence
         </a>
+
         <a href="#investigate">
-          □ Investigations <em>8</em>
+          □ Investigations <em>{investigations.length}</em>
         </a>
 
-        <p className="section manage">MANAGEMENT</p>
+        <p className="section manage">
+          MANAGEMENT
+        </p>
 
-        <a href="#governance">◌ Model governance</a>
-        <a href="#reports">↗ Reports</a>
-        <a href="#settings">⚙ Settings</a>
+        <a href="#governance">
+          ◌ Model governance
+        </a>
+
+        <a href="#reports">
+          ↗ Reports
+        </a>
+
+        <a href="#settings">
+          ⚙ Settings
+        </a>
 
         <div className="profile">
           <span>RA</span>
+
           <div>
             <strong>Raj Ausarmal</strong>
             <small>Senior analyst</small>
@@ -83,119 +213,138 @@ export function App() {
         </div>
       </aside>
 
+      {/* MAIN DASHBOARD */}
+
       <main id="overview">
+
         <header>
           <span>
             Operations <b>/</b> Overview
           </span>
+
           <div>
             ⌕　♧　<span className="help">?</span>
           </div>
         </header>
 
         <div className="content">
+
+          {/* PAGE TITLE */}
+
           <div className="title-row">
             <div>
               <p className="eyebrow">
                 FINANCIAL CRIME OPERATIONS
               </p>
+
               <h1>Good morning, Raj.</h1>
+
               <p className="subtitle">
                 Here is your investigation workspace for today.
               </p>
             </div>
 
-            <button className="primary">
+            <button
+              className="primary"
+              type="button"
+              onClick={openModal}
+            >
               ＋ Create investigation
             </button>
           </div>
 
+          {/* SUCCESS MESSAGE */}
+
+          {successMessage && (
+            <div
+              role="status"
+              className="success-message"
+            >
+              ✓ {successMessage}
+            </div>
+          )}
+
           <div className="notice">
-            ✦ <span>
+            ✦{" "}
+            <span>
               <b>Preview workspace</b> — Figures below are
               design-only sample data. Detection models and
               investigation workflows are not connected yet.
             </span>
           </div>
 
+          {/* DASHBOARD METRICS */}
+
           <section className="metrics">
+
             {metrics.map(
               ([label, value, change, color]) => (
                 <article key={label}>
+
                   <span className={`metric-icon ${color}`}>
                     ⌁
                   </span>
+
                   <p>{label}</p>
+
                   <strong>{value}</strong>
+
                   <small>{change}</small>
+
                 </article>
               )
             )}
+
           </section>
 
           <section className="grid">
+
             {/* PRIORITY ALERTS */}
+
             <article className="panel alerts" id="detect">
+
               <PanelTitle
                 title="Priority alerts"
                 detail="Items awaiting investigator attention"
                 action="View all →"
               />
 
-              {/* ALERT FILTER BUTTONS */}
               <div
+                className="alert-filters"
                 aria-label="Filter alerts by status"
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "8px",
-                  marginTop: "16px",
-                  marginBottom: "8px",
-                }}
               >
+
                 {filters.map((filter) => {
-                  const selected =
-                    activeFilter === filter;
 
                   const count =
                     filter === "All"
                       ? alerts.length
                       : alerts.filter(
-                          (alert) => alert[3] === filter
+                          (alert) =>
+                            alert.status === filter
                         ).length;
 
                   return (
                     <button
                       key={filter}
                       type="button"
-                      aria-pressed={selected}
+                      aria-pressed={activeFilter === filter}
+                      className={`filter-button ${
+                        activeFilter === filter
+                          ? "active"
+                          : ""
+                      }`}
                       onClick={() =>
                         setActiveFilter(filter)
                       }
-                      style={{
-                        border: selected
-                          ? "1px solid #1eae92"
-                          : "1px solid #e3e8f1",
-                        background: selected
-                          ? "#e8f7f3"
-                          : "#fff",
-                        color: selected
-                          ? "#147d6b"
-                          : "#62718a",
-                        borderRadius: "16px",
-                        padding: "6px 12px",
-                        fontSize: "11px",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
                     >
                       {filter} ({count})
                     </button>
                   );
                 })}
+
               </div>
 
-              {/* ALERT TABLE HEADER */}
               <div className="table head">
                 <span>ALERT</span>
                 <span>RISK SCORE</span>
@@ -203,62 +352,59 @@ export function App() {
                 <span>STATUS</span>
               </div>
 
-              {/* FILTERED ALERTS */}
-              {filteredAlerts.length > 0 ? (
-                filteredAlerts.map(
-                  ([id, entity, score, status, activity]) => (
-                    <div className="table" key={id}>
-                      <div>
-                        <b>{entity}</b>
-                        <small>{id}</small>
-                      </div>
+              {filteredAlerts.length ? (
+                filteredAlerts.map((alert) => (
 
-                      <div className="risk">
-                        <b>{score}</b>
-                        <i>
-                          <em
-                            style={{
-                              width: `${score}%`,
-                            }}
-                          />
-                        </i>
-                      </div>
+                  <div className="table" key={alert.id}>
 
-                      <p>{activity}</p>
-
-                      <label className={status.toLowerCase()}>
-                        {status}
-                      </label>
+                    <div>
+                      <b>{alert.entity}</b>
+                      <small>{alert.id}</small>
                     </div>
-                  )
-                )
+
+                    <div className="risk">
+                      <b>{alert.score}</b>
+
+                      <i>
+                        <em
+                          style={{
+                            width: `${alert.score}%`,
+                          }}
+                        />
+                      </i>
+                    </div>
+
+                    <p>{alert.activity}</p>
+
+                    <label
+                      className={alert.status.toLowerCase()}
+                    >
+                      {alert.status}
+                    </label>
+
+                  </div>
+
+                ))
               ) : (
-                <p
-                  style={{
-                    color: "#8b97a9",
-                    fontSize: "12px",
-                    padding: "18px 0",
-                  }}
-                >
+                <p className="empty-state">
                   No alerts match this filter.
                 </p>
               )}
 
               <p
+                className="results-count"
                 aria-live="polite"
-                style={{
-                  color: "#8b97a9",
-                  fontSize: "10px",
-                  margin: "12px 0 0",
-                }}
               >
                 Showing {filteredAlerts.length} of{" "}
                 {alerts.length} sample alerts
               </p>
+
             </article>
 
             {/* ALERT ACTIVITY */}
+
             <article className="panel">
+
               <PanelTitle
                 title="Alert activity"
                 detail="Preview of the last seven days"
@@ -277,14 +423,17 @@ export function App() {
                   className="gridline"
                   d="M0 30H400M0 80H400M0 130H400"
                 />
+
                 <path
                   className="area"
                   d="M0 125 C35 110 60 120 85 95 S135 105 160 75 S215 95 240 63 S300 82 325 50 S360 62 400 22V150H0Z"
                 />
+
                 <path
                   className="line"
                   d="M0 125 C35 110 60 120 85 95 S135 105 160 75 S215 95 240 63 S300 82 325 50 S360 62 400 22"
                 />
+
                 <circle cx="400" cy="22" r="5" />
               </svg>
 
@@ -297,10 +446,16 @@ export function App() {
                 <span>Sat</span>
                 <span>Sun</span>
               </div>
+
             </article>
 
             {/* NETWORK WATCHLIST */}
-            <article className="panel" id="intelligence">
+
+            <article
+              className="panel"
+              id="intelligence"
+            >
+
               <PanelTitle
                 title="Network watchlist"
                 detail="Potential relationship clusters"
@@ -308,7 +463,9 @@ export function App() {
               />
 
               <div className="network">
+
                 <div className="ring" />
+
                 <i className="node a" />
                 <i className="node b" />
                 <i className="node c" />
@@ -324,41 +481,191 @@ export function App() {
                   <br />
                   <small>Sample visualization</small>
                 </p>
+
               </div>
+
             </article>
 
             {/* INVESTIGATION QUEUE */}
-            <article className="panel" id="investigate">
+
+            <article
+              className="panel"
+              id="investigate"
+            >
+
               <PanelTitle
                 title="My investigation queue"
                 detail="Assigned to you"
                 action="Open queue →"
               />
 
-              <Queue
-                name="Case FG-2026-081"
-                detail="Northstar Trading Ltd. · Due today"
-                tag="Critical"
-              />
+              {investigations.map((investigation) => (
 
-              <Queue
-                name="Case FG-2026-077"
-                detail="Arden Holdings · Due tomorrow"
-                tag="High"
-              />
+                <Queue
+                  key={investigation.id}
+                  name={`Case ${investigation.id}`}
+                  detail={`${investigation.entity} · ${investigation.due} — ${investigation.description}`}
+                  tag={investigation.risk}
+                />
 
-              <Queue
-                name="Case FG-2026-068"
-                detail="Maya Patel · Due Dec 22"
-                tag="Review"
-              />
+              ))}
+
             </article>
+
           </section>
+
         </div>
+
       </main>
+
+      {/* CREATE INVESTIGATION MODAL */}
+
+      {isModalOpen && (
+
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
+          }}
+        >
+
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+          >
+
+            <div className="modal-heading">
+
+              <div>
+                <p className="eyebrow">
+                  CASE MANAGEMENT
+                </p>
+
+                <h2 id="modal-title">
+                  Create Investigation
+                </h2>
+              </div>
+
+              <button
+                className="modal-close"
+                type="button"
+                onClick={closeModal}
+                aria-label="Close form"
+              >
+                ×
+              </button>
+
+            </div>
+
+            <form onSubmit={handleCreateInvestigation}>
+
+              <label
+                className="form-label"
+                htmlFor="entity"
+              >
+                Customer / Entity Name
+              </label>
+
+              <input
+                className="form-control"
+                id="entity"
+                type="text"
+                placeholder="Enter customer or company name"
+                value={entity}
+                onChange={(event) =>
+                  setEntity(event.target.value)
+                }
+                maxLength={100}
+                required
+                autoFocus
+              />
+
+              <label
+                className="form-label"
+                htmlFor="description"
+              >
+                Investigation Description
+              </label>
+
+              <textarea
+                className="form-control"
+                id="description"
+                placeholder="Describe the reason for investigation..."
+                value={description}
+                onChange={(event) =>
+                  setDescription(event.target.value)
+                }
+                maxLength={500}
+                rows={4}
+                required
+              />
+
+              <label
+                className="form-label"
+                htmlFor="risk"
+              >
+                Risk Level
+              </label>
+
+              <select
+                className="form-control"
+                id="risk"
+                value={risk}
+                onChange={(event) =>
+                  setRisk(
+                    event.target.value as AlertStatus
+                  )
+                }
+              >
+                <option value="Critical">
+                  Critical
+                </option>
+
+                <option value="High">
+                  High
+                </option>
+
+                <option value="Review">
+                  Review
+                </option>
+              </select>
+
+              <div className="modal-actions">
+
+                <button
+                  className="cancel-button"
+                  type="button"
+                  onClick={closeModal}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  className="primary"
+                  type="submit"
+                >
+                  Create Investigation
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      )}
+
     </div>
   );
 }
+
+/* PANEL TITLE COMPONENT */
 
 function PanelTitle({
   title,
@@ -371,14 +678,21 @@ function PanelTitle({
 }) {
   return (
     <div className="panel-title">
+
       <div>
         <h2>{title}</h2>
         <p>{detail}</p>
       </div>
-      <button>{action}</button>
+
+      <button type="button">
+        {action}
+      </button>
+
     </div>
   );
 }
+
+/* INVESTIGATION QUEUE COMPONENT */
 
 function Queue({
   name,
@@ -391,14 +705,18 @@ function Queue({
 }) {
   return (
     <div className="queue">
+
       <span>◎</span>
+
       <div>
         <b>{name}</b>
         <small>{detail}</small>
       </div>
+
       <label className={tag.toLowerCase()}>
         {tag}
       </label>
+
     </div>
   );
 }
