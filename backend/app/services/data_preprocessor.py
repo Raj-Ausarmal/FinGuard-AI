@@ -76,6 +76,11 @@ def _prepare_row(row):
     if row["Is Laundering"] not in {"0", "1"}:
         raise ValueError("invalid_label")
 
+    return {"features": extract_features(row), "label": int(row["Is Laundering"])}
+
+
+def extract_features(row):
+    """Encode a transaction identically for training and inference."""
     timestamp = _timestamp(row["Timestamp"])
     paid = _amount(row["Amount Paid"])
     received = _amount(row["Amount Received"])
@@ -104,10 +109,7 @@ def _prepare_row(row):
         f"payment_format={payment_format}": 1,
     }
 
-    return {
-        "features": features,
-        "label": int(row["Is Laundering"]),
-    }
+    return features
 
 
 def preprocess_dataset(input_path, output_path):
