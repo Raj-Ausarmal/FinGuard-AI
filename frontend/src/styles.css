@@ -913,3 +913,55 @@ textarea.form-control {
   }
 
 }
+
+/* Transaction analysis */
+.analyzer { margin: 22px 0; }
+.analyzer-heading { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.connection-status, .preview-label { color: #486174; font-size: 11px; background: #edf4f6; padding: 6px 9px; border-radius: 6px; }
+.analyzer-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; margin-top: 20px; }
+.analyzer-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.analyzer-examples button { font-size: 11px; }
+.analyzer-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.analyzer-fields input { margin-top: 6px; font-size: 13px; min-width: 0; }
+.analyzer-submit { margin-top: 18px; width: 100%; }
+.analyzer button:disabled { opacity: .65; cursor: wait; }
+.analyzer-result { background: #f8fafc; border: 1px solid #e1e8ef; padding: 20px; border-radius: 10px; overflow-wrap: anywhere; }
+.result-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.result-top small { color: #52657c; font-weight: 700; letter-spacing: .6px; }
+.score-display { display: flex; align-items: baseline; gap: 5px; margin: 13px 0; }
+.score-display strong { font-size: 48px; line-height: 1; letter-spacing: -2px; }
+.score-display span { color: #62718a; font-size: 16px; }
+.score-track { height: 9px; background: #e3eaf0; border-radius: 20px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 20px; }
+.risk-tag { display:inline-block; border-radius: 5px; padding: 4px 8px; font-weight: 700; font-size: 11px; }
+.risk-low { background: #d9f1e7; color: #196244; }
+.risk-review { background: #fff0cd; color: #855300; }
+.risk-high { background: #ffe2e5; color: #a12839; }
+.score-fill.risk-low, .distribution .risk-low { background: #198a65; }
+.score-fill.risk-review, .distribution .risk-review { background: #c68b22; }
+.score-fill.risk-high, .distribution .risk-high { background: #c74254; }
+.analysis-disclaimer, .analysis-history p, .analysis-empty p { font-size: 12px; line-height: 1.6; color: #52657c; }
+.analyzer-result h3, .analysis-history h3 { font-size: 14px; margin-top: 20px; }
+.analyzer-result ul { padding-left: 18px; line-height: 1.6; font-size: 12px; }
+.factor-list { list-style: none; padding: 0 !important; }
+.factor-list li { display: flex; gap: 8px; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e1e8ef; }
+.factor-list b { text-align: right; flex-shrink: 0; max-width: 45%; }
+.analysis-empty { display: grid; place-content: center; min-height: 100%; text-align: center; }
+.analysis-empty span { font-size: 38px; color: #1c8979; }
+.analysis-error { color: #9b2837; padding: 10px; background: #fff0f2; border-radius: 6px; font-size: 13px; }
+.analysis-history { margin-top: 20px; border-top: 1px solid #e1e8ef; }
+.analysis-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.analysis-counts > div { display:flex; align-items:center; justify-content:space-between; padding:10px; border:1px solid #e1e8ef; border-radius:7px; }
+.distribution { display:flex; height:10px; border-radius:10px; overflow:hidden; margin:14px 0; }
+.analysis-entries > div { display:grid; grid-template-columns:1fr auto 65px; align-items:center; gap:14px; font-size:12px; border-top:1px solid #edf0f4; padding:10px 0; }
+.nav-unavailable { font-size: 12px; color:#9ba9c2; padding:11px; }
+main { min-width: 0; }
+@media (max-width: 1100px) { .analyzer-layout { grid-template-columns: 1fr; } }
+@media (max-width: 950px) { .nav-unavailable { display:none; } }
+@media (max-width: 480px) { .analyzer-fields { grid-template-columns: 1fr; } .analysis-counts > div { flex-direction:column; gap:5px; } }
+.analyzer-fields .form-label { display: block; width: 100%; padding: 0; margin: 12px 0 0; background: transparent; white-space: normal; text-align: left; }
+.analyzer-fields .form-control { width: 100%; }
+.queue-button { width: 100%; background: transparent; border: 0; border-bottom: 1px solid #edf0f4; font: inherit; text-align: left; color: inherit; cursor: pointer; }
+.queue-button:hover { background: #f5f8fb; }
+.queue-button:focus-visible { outline: 2px solid #199f88; outline-offset: 2px; }
+@media (max-width: 620px) { .brand { font-size: 19px; } .brand b { margin-right: 9px; } }
