@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { TransactionAnalyzer } from "./features/TransactionAnalyzer";
 
 type AlertStatus = "Critical" | "High" | "Review";
 type AlertFilter = "All" | AlertStatus;
@@ -289,6 +290,8 @@ export function App() {
           ▦ Overview
         </a>
 
+        <a href="#analyze" onClick={() => setSelectedCaseId(null)}>◎ Transaction analyzer</a>
+
         <a href="#detect" onClick={() => setSelectedCaseId(null)}>
           ◇ Detection <em>24</em>
         </a>
@@ -310,9 +313,9 @@ export function App() {
 
         <p className="section manage">MANAGEMENT</p>
 
-        <a href="#governance">◌ Model governance</a>
-        <a href="#reports">↗ Reports</a>
-        <a href="#settings">⚙ Settings</a>
+        <span className="nav-unavailable">◌ Model governance · planned</span>
+        <span className="nav-unavailable">↗ Reports · planned</span>
+        <span className="nav-unavailable">⚙ Settings · planned</span>
 
         <div className="profile">
           <span>RA</span>
@@ -330,9 +333,7 @@ export function App() {
             {selectedCase ? "Investigation Details" : "Overview"}
           </span>
 
-          <div>
-            ⌕　♧　<span className="help">?</span>
-          </div>
+          <div>Local workspace</div>
         </header>
 
         <div className="content">
@@ -528,10 +529,12 @@ export function App() {
                 ✦{" "}
                 <span>
                   <b>Preview workspace</b> — Figures below are
-                  design-only sample data. Detection models and
-                  investigation workflows are not connected yet.
+                  design-only sample data; the transaction analyzer below uses
+                  the backend. Investigations are session-only.
                 </span>
               </div>
+
+              <TransactionAnalyzer />
 
               <section className="metrics">
                 {metrics.map(([label, value, change, color]) => (
@@ -863,7 +866,7 @@ function PanelTitle({
         <h2>{title}</h2>
         <p>{detail}</p>
       </div>
-      <button type="button">{action}</button>
+      <span className="preview-label">{action === "Investigation queue" ? "Session workspace" : "Sample"}</span>
     </div>
   );
 }
