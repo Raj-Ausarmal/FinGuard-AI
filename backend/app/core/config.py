@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     log_level: str = "INFO"
     aml_model_path: str | None = None
+    aml_replay_csv: str | None = None
 
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
 
