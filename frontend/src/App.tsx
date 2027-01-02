@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { TransactionAnalyzer } from "./features/TransactionAnalyzer";
+import { TransactionReplay, type ReplayEntry } from "./features/TransactionReplay";
 
 type AlertStatus = "Critical" | "High" | "Review";
 type AlertFilter = "All" | AlertStatus;
@@ -197,6 +198,28 @@ export function App() {
     setIsModalOpen(true);
   }
 
+  function investigateReplay(entry: ReplayEntry, mode: "model" | "demo") {
+    setEntity("Transaction #" + entry.id);
+    setDescription("Historical synthetic replay · " + mode + " score " + entry.score + "/100 · " + entry.timestamp + " · " + entry.from_bank + " → " + entry.to_bank + " · " + entry.amount + " " + entry.currency);
+    setRisk(entry.level === "Critical" ? "Critical" : "High");
+    setSuccessMessage("");
+    setIsModalOpen(true);
+  }
+
+  function exportCaseReport(item: Investigation) {
+    const report = {
+      exported_at: new Date().toISOString(),
+      scope: "Local research prototype; case content requires human review.",
+      investigation: item,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = item.id + "-investigation.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function closeModal() {
     setIsModalOpen(false);
   }
@@ -290,6 +313,8 @@ export function App() {
           ▦ Overview
         </a>
 
+        <a href="#replay" onClick={() => setSelectedCaseId(null)}>◉ Transaction simulation</a>
+
         <a href="#analyze" onClick={() => setSelectedCaseId(null)}>◎ Transaction analyzer</a>
 
         <a href="#detect" onClick={() => setSelectedCaseId(null)}>
@@ -364,9 +389,14 @@ export function App() {
                     <p>{selectedCase.id}</p>
                   </div>
 
-                  <label className={selectedCase.risk.toLowerCase()}>
-                    {selectedCase.risk} Risk
-                  </label>
+                  <div className="case-report-actions">
+                    <label className={selectedCase.risk.toLowerCase()}>
+                      {selectedCase.risk} Risk
+                    </label>
+                    <button type="button" className="cancel-button" onClick={() => exportCaseReport(selectedCase)}>
+                      Download case report
+                    </button>
+                  </div>
                 </div>
 
                 <div className="detail-grid">
@@ -529,11 +559,12 @@ export function App() {
                 ✦{" "}
                 <span>
                   <b>Preview workspace</b> — Figures below are
-                  design-only sample data; the transaction analyzer below uses
-                  the backend. Investigations are session-only.
+                  sample data in the original monitoring panels; the simulator and
+                  analyzer use the backend. Investigations are session-only.
                 </span>
               </div>
 
+              <TransactionReplay onInvestigate={investigateReplay} />
               <TransactionAnalyzer />
 
               <section className="metrics">
